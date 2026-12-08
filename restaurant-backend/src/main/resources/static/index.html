@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Table Reservation & Menu Management</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🍽️ BellaVista Restaurant Manager</div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('reservations', this)">Reservations</button>
+      <button class="tab-btn" onclick="switchTab('tables', this)">Dining Tables</button>
+      <button class="tab-btn" onclick="switchTab('menu', this)">Menu & Categories</button>
+      <button class="tab-btn" onclick="switchTab('customers', this)">Customers</button>
+    </nav>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <h2>Live Overview</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Total Reservations</span><strong id="stat-reservations">0</strong></div>
+        <div class="stat-card"><span>Available Tables</span><strong id="stat-tables">0</strong></div>
+        <div class="stat-card"><span>Menu Items</span><strong id="stat-items">0</strong></div>
+        <div class="stat-card"><span>Registered Customers</span><strong id="stat-customers">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h3>Today's & Upcoming Reservations</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Customer</th>
+              <th>Table</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Guests</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-reservations-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RESERVATIONS -->
+    <section id="tab-reservations" class="tab-panel">
+      <h2>Table Reservations</h2>
+      <div class="card">
+        <h3>Book a New Reservation</h3>
+        <form id="form-reservation" class="form-grid" onsubmit="createReservation(event)">
+          <select id="res-customer" required><option value="">Select Customer...</option></select>
+          <select id="res-table" required><option value="">Select Table...</option></select>
+          <input type="date" id="res-date" required />
+          <input type="time" id="res-start" required />
+          <input type="time" id="res-end" required />
+          <input type="number" id="res-guests" placeholder="Guest Count" min="1" required />
+          <input type="text" id="res-notes" placeholder="Special Request (optional)" />
+          <button type="submit" class="btn-primary">Confirm Booking</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>All Reservations</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Customer</th>
+              <th>Table (Cap.)</th>
+              <th>Date & Slot</th>
+              <th>Guests</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reservations-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DINING TABLES -->
+    <section id="tab-tables" class="tab-panel">
+      <h2>Dining Tables</h2>
+      <div class="card">
+        <h3>Add Dining Table</h3>
+        <form id="form-table" class="form-grid" onsubmit="createTable(event)">
+          <input type="text" id="tbl-number" placeholder="Table Number (e.g., T1)" required />
+          <input type="number" id="tbl-capacity" placeholder="Seating Capacity" min="1" required />
+          <input type="text" id="tbl-section" placeholder="Section (e.g., Main Hall, Patio)" required />
+          <select id="tbl-status">
+            <option value="AVAILABLE">AVAILABLE</option>
+            <option value="RESERVED">RESERVED</option>
+            <option value="OCCUPIED">OCCUPIED</option>
+            <option value="MAINTENANCE">MAINTENANCE</option>
+          </select>
+          <button type="submit" class="btn-primary">Add Table</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Floor Plan & Tables</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Table #</th>
+              <th>Section</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tables-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENU & CATEGORIES -->
+    <section id="tab-menu" class="tab-panel">
+      <h2>Menu & Category Management</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Add Category</h3>
+          <form id="form-category" class="form-stack" onsubmit="createCategory(event)">
+            <input type="text" id="cat-name" placeholder="Category Name (e.g., Starters)" required />
+            <input type="text" id="cat-desc" placeholder="Description" />
+            <label class="checkbox-row"><input type="checkbox" id="cat-active" checked /> Active</label>
+            <button type="submit" class="btn-primary">Save Category</button>
+          </form>
+          <ul id="categories-list" class="pill-list"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Add Menu Item</h3>
+          <form id="form-item" class="form-grid" onsubmit="createMenuItem(event)">
+            <input type="text" id="item-code" placeholder="Item Code (e.g., STR-01)" required />
+            <input type="text" id="item-name" placeholder="Dish Name" required />
+            <input type="number" id="item-price" placeholder="Price" step="0.01" min="0.01" required />
+            <select id="item-category" required><option value="">Select Category...</option></select>
+            <select id="item-dietary">
+              <option value="VEG">VEG</option>
+              <option value="NON_VEG">NON_VEG</option>
+              <option value="VEGAN">VEGAN</option>
+              <option value="GLUTEN_FREE">GLUTEN_FREE</option>
+            </select>
+            <select id="item-status">
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
+            </select>
+            <button type="submit" class="btn-primary">Add Dish</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Menu Items</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>Dietary</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="tab-customers" class="tab-panel">
+      <h2>Customer Directory</h2>
+      <div class="card">
+        <h3>Register Customer</h3>
+        <form id="form-customer" class="form-grid" onsubmit="createCustomer(event)">
+          <input type="text" id="cust-name" placeholder="Full Name" required />
+          <input type="text" id="cust-phone" placeholder="10-Digit Phone" pattern="[0-9]{10}" required />
+          <input type="email" id="cust-email" placeholder="Email (optional)" />
+          <input type="text" id="cust-notes" placeholder="Preferences / Notes" />
+          <button type="submit" class="btn-primary">Add Customer</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Registered Customers</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customers-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
